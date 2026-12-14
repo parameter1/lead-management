@@ -197,7 +197,11 @@ module.exports = {
     };
 
     const limit = enforceMaxIdentities ? (maxIdentities || 0) : 0;
+    // Hinted: these criteria pair `entity: { $in }` with exclusion filters, and a plan cached for a
+    // large campaign (walking the fieldCount index) was reused for every later report, reading most
+    // of the collection for a few hundred entities. The entity index reads exactly the list.
     const identities = await Identity.find(criteria, { entity: 1 })
+      .hint({ entity: 1 })
       .sort({ fieldCount: -1 }).limit(limit);
     return identities.map((o) => o.entity);
   },

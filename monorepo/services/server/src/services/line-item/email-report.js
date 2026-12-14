@@ -43,7 +43,10 @@ module.exports = {
     ]);
     criteria.entity = { $in: identityEntities };
 
-    const qualifiedCount = await Identity.countDocuments(criteria);
+    // Hinted: these criteria pair `entity: { $in }` with exclusion filters, and a plan cached for a
+    // large campaign (walking the fieldCount index) was reused for every later report, reading most
+    // of the collection for a few hundred entities. The entity index reads exactly the list.
+    const qualifiedCount = await Identity.countDocuments(criteria).hint({ entity: 1 });
     return {
       total: identityEntities.length,
       qualified: qualifiedCount,
@@ -75,7 +78,10 @@ module.exports = {
     ]);
     criteria.entity = { $in: identityEntities };
 
-    const docs = await Identity.find(criteria, { entity: 1 }).limit(requiredLeads);
+    // hinted for the same reason as the count above
+    const docs = await Identity.find(criteria, { entity: 1 })
+      .hint({ entity: 1 })
+      .limit(requiredLeads);
     return docs.map((doc) => doc.entity);
   },
 
@@ -101,7 +107,10 @@ module.exports = {
       this.buildIdentityExclusionCriteria(lineitem, true),
     ]);
     criteria.entity = { $in: identityEntities };
-    return Identity.distinct('entity', criteria);
+    // A hinted find instead of `distinct`: the 3.6 driver does not send a hint with `distinct`,
+    // and this has the same criteria as the count above.
+    const docs = await Identity.find(criteria, { entity: 1 }).hint({ entity: 1 }).lean();
+    return [...new Set(docs.map((doc) => doc.entity))];
   },
 
   /**
