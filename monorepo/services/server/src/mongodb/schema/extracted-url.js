@@ -139,6 +139,9 @@ const schema = new Schema({
 schema.plugin(urlParamsPlugin);
 
 schema.index({ 'values.original': 1 }, { unique: true });
+// For `searchExtractedUrls`: its "contains" regex can't seek in an index, but it can still be
+// checked against the index keys, which is far cheaper than scanning every document.
+schema.index({ 'values.resolved': 1 });
 schema.index({ customerId: 1 });
 schema.index({ resolvedHostId: 1 });
 schema.index({ tagIds: 1 });

@@ -1,4 +1,4 @@
-const { Pagination, paginationResolvers } = require('../pagination');
+const { Pagination, paginationResolvers, simpleCollationOptions } = require('../pagination');
 const {
   EmailLineItem,
   Identity,
@@ -116,7 +116,7 @@ module.exports = {
         sort,
         criteria,
         projection,
-      });
+      }, simpleCollationOptions);
     },
 
     /**
@@ -146,7 +146,7 @@ module.exports = {
         sort,
         criteria,
         projection,
-      });
+      }, simpleCollationOptions);
       paginated.meta = results;
       return paginated;
     },

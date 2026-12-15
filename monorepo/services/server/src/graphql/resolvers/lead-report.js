@@ -1,4 +1,4 @@
-const { Pagination, paginationResolvers } = require('../pagination');
+const { Pagination, paginationResolvers, simpleCollationOptions } = require('../pagination');
 const {
   Campaign,
   Identity,
@@ -173,7 +173,7 @@ module.exports = {
         sort,
         criteria,
         projection,
-      });
+      }, simpleCollationOptions);
       paginated.meta = results;
       return paginated;
     },
@@ -202,7 +202,7 @@ module.exports = {
         sort,
         criteria,
         projection,
-      });
+      }, simpleCollationOptions);
     },
 
     /**
