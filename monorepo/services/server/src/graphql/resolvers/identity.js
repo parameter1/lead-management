@@ -1,8 +1,27 @@
 const upsertCustomers = require('@lead-management/sync/commands/upsert-customers');
-const { Pagination, TypeAhead, paginationResolvers } = require('../pagination');
+const {
+  Pagination,
+  TypeAhead,
+  paginationResolvers,
+  simpleCollationOptions,
+} = require('../pagination');
 const Identity = require('../../mongodb/models/identity');
 
 const { isArray } = Array;
+
+/**
+ * The identity list's date and number sorts, each backed by a `{ field, _id }` index (`createdAt`
+ * resolves to `_id`). Collation doesn't change how dates or numbers compare, and the default
+ * `en_US` would keep the planner from using those (simple-collation) indexes, so every page of
+ * the list sorted all 311k identities on indm. The profile-field sorts (strings) keep `en_US`.
+ */
+const SIMPLE_COLLATION_SORT_FIELDS = new Set([
+  'omeda.ChangedDate',
+  'omeda.SignUpDate',
+  'lastRetrievedAt',
+  'fieldCount',
+  'createdAt',
+]);
 
 module.exports = {
   /**
@@ -89,7 +108,10 @@ module.exports = {
      */
     allIdentities: (root, { pagination, sort }, { auth }) => {
       auth.check();
-      return new Pagination(Identity, { pagination, sort });
+      const options = sort && SIMPLE_COLLATION_SORT_FIELDS.has(sort.field)
+        ? simpleCollationOptions
+        : undefined;
+      return new Pagination(Identity, { pagination, sort }, options);
     },
 
     /**
