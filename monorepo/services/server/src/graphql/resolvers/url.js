@@ -1,5 +1,10 @@
 const { get, getAsArray, getAsObject } = require('@parameter1/utils');
-const { Pagination, TypeAhead, paginationResolvers } = require('../pagination');
+const {
+  Pagination,
+  TypeAhead,
+  paginationResolvers,
+  simpleCollationOptions,
+} = require('../pagination');
 const UrlManager = require('../../services/url-manager');
 const LinkInjector = require('../../services/html-link-injector');
 const {
@@ -125,7 +130,11 @@ module.exports = {
      */
     allExtractedUrls: async (root, { pagination, sort }, { auth }) => {
       auth.check();
-      return new Pagination(ExtractedUrl, { pagination, sort });
+      // The URL list's default sort. Collation doesn't change how dates compare, and the default
+      // `en_US` would keep the planner from using the (simple-collation) `lastCrawledDate_1__id_1`
+      // index for the sort. The string sorts (title, URLs) keep `en_US`.
+      const options = sort && sort.field === 'lastCrawledDate' ? simpleCollationOptions : undefined;
+      return new Pagination(ExtractedUrl, { pagination, sort }, options);
     },
 
     /**

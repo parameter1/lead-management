@@ -55,7 +55,11 @@ class Pagination {
    * @return {Promise}
    */
   getTotalCount() {
-    const run = () => this.Model.countDocuments(this.criteria);
+    // With no criteria the total is the collection's size, which `estimatedDocumentCount` reads
+    // from metadata. `countDocuments({})` scans every document (233k extracted URLs on indm).
+    const run = () => (Object.keys(this.criteria).length
+      ? this.Model.countDocuments(this.criteria)
+      : this.Model.estimatedDocumentCount());
     if (!this.promises.count) {
       this.promises.count = run();
     }
